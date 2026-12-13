@@ -1,4 +1,8 @@
-const countChars = (str) => {
+const countChars = (input) => {
+
+    const str = input.replaceAll(" ", "")
+        .toLowerCase()
+
     const map = {}
 
     if (str.length === 0) return map
@@ -10,3 +14,5 @@ const countChars = (str) => {
 
 console.log(`"hello" -> ${JSON.stringify(countChars("hello"))}`)
 console.log(`"" -> ${JSON.stringify(countChars(""))}`)
+console.log(`"hi hi" -> ${JSON.stringify(countChars("hi hi"))}`)
+console.log(`"AaA" -> ${JSON.stringify(countChars("AaA"))}`)
