@@ -1,29 +1,32 @@
 const findMatch = (memory, thisArg, argList) => {
-    if(!memory.has(thisArg)) return {found: false}
+    if (!memory.has(thisArg)) return {found: false}
 
     let memoryMatch = memory.get(thisArg);
 
     for (let i = 0; i < argList.length; i++) {
-        if(!memoryMatch.has(argList[i])) return {found: false}
-        memoryMatch = memoryMatch.get(argList[i])
+        const result = memoryMatch.find(map => map.has(argList[i]))
+        if (result === undefined) return {found: false}
+        memoryMatch = result.get(argList[i])
     }
 
-    return {found: true, matchedOutput: memoryMatch.get(argList[argList.length - 1])}
+    return {found: true, matchedOutput: memoryMatch}
 }
 
 const setMemory = (memory, thisArg, argList, output) => {
-    const data = [...argList, output]
+    const data = [thisArg, ...argList]
+    let ref = memory
+    for (let i = 0; i < data.length - 1; i++) {
 
-    let memoryForArgs = null
-    for (let i = data.length - 1; i >= 0; i--) {
-        if (memoryForArgs === null) {
-            memoryForArgs = new Map([[data[i - 1], data[i]]])
+        const find = (ref.get(data[i]) ?? []).find(map => map.get(data[i]) === data[i + 1])
+        if (find !== undefined) {
+            ref = find
+        } else {
+            const tempMap = new Map([[data[i + 1], null]])
+            ref.set(data[i], [...(ref.get(data[i]) ?? []), tempMap])
+            ref = tempMap
         }
-        if((i - 1) < 0) break
-        memoryForArgs = new Map([[data[i - 1], memoryForArgs]])
     }
-
-    memory.set(thisArg, memoryForArgs)
+    ref.set(data[data.length - 1], output)
 }
 
 function memoize(fn) {
@@ -46,12 +49,10 @@ const square = memoize((n) => {
     console.log("computing", n);
     return n * n;
 });
-// const a = {x: 10}
-// square.apply(a, [4])
-// square.apply(a, [4])
 console.log(square(4)); // logs "computing 4", returns 16
 console.log(square(4)); // logs nothing, returns 16
 console.log(square(5)); // logs "computing 5", returns 25
+console.log(square(4)); // logs nothing, returns 16
 
 const add = memoize((a, b) => { console.log("adding"); return a + b; });
 console.log(add(1, 2)); // logs "adding", returns 3
